@@ -11,7 +11,7 @@ export default function Topbar({ onMenuClick }) {
   const { data: health } = useQuery({
     queryKey: ['system-health'],
     queryFn: async () => {
-      const url = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+      const url = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
       const response = await axios.get(`${url.replace('/api/v1', '')}/health`);
       return response.data;
     },
