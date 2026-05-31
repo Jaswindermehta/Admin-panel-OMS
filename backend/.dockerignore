@@ -1,0 +1,13 @@
+.git
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv
+venv
+Dockerfile
+docker-compose.yml
+.dockerignore
+alembic/migrations/versions
+tests/

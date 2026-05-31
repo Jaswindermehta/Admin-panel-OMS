@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+ENV/
+env/
+
+# Database
+*.db
+oms_db.db
+
+# Secrets
+.env
+
+# Environments
+.env.local
+.env.development
+.env.test
+.env.production
+
+# IDEs / Editors
+.vscode/
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
