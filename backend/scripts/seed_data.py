@@ -88,11 +88,7 @@ PRODUCTS_SEED = [
     {"name": "High-Density Compressed Air Cans", "sku": "ACC-CANS", "price": 14.99, "stock_quantity": 200}
 ]
 
-def main():
-    parser = argparse.ArgumentParser(description="OMS Hub database operational seeder.")
-    parser.add_argument("--reset", action="store_true", help="Safely reset database records before seeding.")
-    args = parser.parse_args()
-
+def run_seeder(reset=False):
     # Dynamic database schema creation (e.g. for SQLite)
     Base.metadata.create_all(bind=engine)
 
@@ -101,7 +97,7 @@ def main():
 
     try:
         # 1. Database safe reset if requested
-        if args.reset:
+        if reset:
             print("Resetting database records...")
             # Relationship constraints mandate correct order deletions
             db.query(OrderItem).delete()
@@ -258,8 +254,18 @@ def main():
     except Exception as e:
         print(f"Fatal error seeding database: {e}")
         db.rollback()
+        raise e
     finally:
         db.close()
+
+def main():
+    parser = argparse.ArgumentParser(description="OMS Hub database operational seeder.")
+    parser.add_argument("--reset", action="store_true", help="Safely reset database records before seeding.")
+    args = parser.parse_args()
+    try:
+        run_seeder(reset=args.reset)
+    except Exception:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

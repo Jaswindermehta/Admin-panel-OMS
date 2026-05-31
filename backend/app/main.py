@@ -17,7 +17,7 @@ async def lifespan(app: FastAPI):
     logger.info("Initiating OMS Hub SaaS backend production deployment environment")
     logger.info(f"API Prefix: {settings.API_V1_STR} | Service Status: ONLINE")
     
-    # Assert database connectivity before accepting connections
+    # 1. Assert database connectivity before accepting connections
     from app.core.database import SessionLocal
     db = SessionLocal()
     try:
@@ -25,6 +25,44 @@ async def lifespan(app: FastAPI):
         logger.info("Database connectivity check: OK (Connection verified)")
     except Exception as e:
         logger.critical(f"Database connection check: FAILED | Error details: {e}")
+        db.close()
+        raise e
+    finally:
+        db.close()
+
+    # 2. Automatic Alembic Migration On Startup
+    try:
+        logger.info("Database migration check: Running Alembic migrations (alembic upgrade head)...")
+        from alembic.config import Config
+        from alembic import command
+        alembic_cfg = Config("alembic.ini")
+        command.upgrade(alembic_cfg, "head")
+        logger.info("Database migration check: SUCCESS (Migrations completed/up-to-date)")
+    except Exception as migration_error:
+        logger.critical(f"Database migration check: FAILED | Error details: {migration_error}")
+        raise migration_error
+
+    # 3. Conditional Demo Data Seeding
+    try:
+        from app.models.product import Product
+        from app.models.customer import Customer
+        from app.models.order import Order
+        
+        db = SessionLocal()
+        products_exist = db.query(Product).first() is not None
+        customers_exist = db.query(Customer).first() is not None
+        orders_exist = db.query(Order).first() is not None
+
+        if not products_exist and not customers_exist and not orders_exist:
+            logger.info("Database seeding check: Database is completely empty. Initializing operational seeder...")
+            from scripts.seed_data import run_seeder
+            run_seeder(reset=False)
+            logger.info("Database seeding check: SUCCESS (Seed completed successfully)")
+        else:
+            logger.info("Database seeding check: SKIP (Data already exists; skipping seeder to prevent duplicate values)")
+    except Exception as seeding_error:
+        logger.error(f"Database seeding check: FAILED | Error details: {seeding_error}")
+        raise seeding_error
     finally:
         db.close()
     
