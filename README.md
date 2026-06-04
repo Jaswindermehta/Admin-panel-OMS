@@ -3,6 +3,8 @@
 Admin Panel is a production-grade, highly optimized SaaS console and backend transaction engine designed for high-throughput inventory tracking and order fulfillment. Drawing design inspiration from modern platforms like Vercel and Linear, it provides a high-fidelity, compact internal operations dashboard built on a dark zinc/slate modular architecture.
 
 ---
+Hosted link :  https://admin-panel-oms.vercel.app/
+
 
 ## 🏗️ Architecture Overview
 
